@@ -934,6 +934,61 @@ input[type=range]{accent-color:var(--rose);width:100%}
 @media (prefers-reduced-transparency:reduce){
   .win,.jstat,.quest,.iossheet,.hdr,.dock{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--card)}
 }
+
+/* ---------- Night mode: pastel celestial (moon, stars, lavender sky) ---------- */
+:root[data-theme=dark]{
+  --bg:#211830; --bg2:#2a2039; --check:rgba(196,178,232,.045);
+  --card:#31253f; --paper:#3b2e4b; --ink:#f7ecdc; --soft:#cbb9dc;
+  --rose:#f4b6c6; --pink:#f4b6c6; --matcha:#bcd29c; --sage:#7c7398; --pk:#5b4068;
+  --line:#54436a; --grass:#45585a; --grass2:#4f6464; --pist:#3a3350;
+  --tint:rgba(70,45,130,.22); --fly:#fff1b8; --win:#ffd98a;
+  --lilac:#b9a3dd; --cream:#fbf1e2;
+  --rim:inset 0 1px 0 rgba(255,240,250,.22), inset 0 0 0 1px rgba(185,163,221,.28);
+  --lift:0 12px 34px rgba(8,4,20,.45), 0 0 0 1px rgba(185,163,221,.06);
+}
+:root[data-theme=dark] body{
+  background-color:#1d1529;
+  background-image:
+    radial-gradient(1.4px 1.4px at 12% 18%, #fff7e6 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 78% 9%, #ffe9f2 50%, transparent 52%),
+    radial-gradient(1px 1px at 42% 33%, #fff 50%, transparent 52%),
+    radial-gradient(1.6px 1.6px at 88% 41%, #fff3d6 50%, transparent 52%),
+    radial-gradient(1px 1px at 23% 63%, #f3e8ff 50%, transparent 52%),
+    radial-gradient(1.3px 1.3px at 64% 72%, #fff 50%, transparent 52%),
+    radial-gradient(1px 1px at 7% 88%, #ffe9f2 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 55% 94%, #fff7e6 50%, transparent 52%),
+    radial-gradient(120% 70% at 50% 120%, rgba(244,182,198,.22), transparent 60%),
+    radial-gradient(90% 60% at 100% 0%, rgba(185,163,221,.20), transparent 60%),
+    linear-gradient(180deg,#1b1427 0%,#261b35 55%,#33244a 100%);
+  background-size:260px 260px,260px 260px,260px 260px,260px 260px,260px 260px,260px 260px,260px 260px,260px 260px,100% 100%,100% 100%,100% 100%;
+  background-attachment:fixed}
+/* moon + twinkling sparkles behind everything */
+:root[data-theme=dark] body::before{content:"";position:fixed;z-index:-1;pointer-events:none;top:calc(64px + env(safe-area-inset-top));right:-46px;width:120px;height:120px;border-radius:50%;
+  background:radial-gradient(circle at 38% 38%,#fff8ea 0 38%,#f7e3cf 52%,transparent 54%),radial-gradient(circle,rgba(255,236,214,.35),transparent 68%);
+  filter:blur(.2px);opacity:.35}
+:root[data-theme=dark] body::after{content:"✦  ✧    ✦      ✧   ✦     ✧  ✦";position:fixed;z-index:-1;pointer-events:none;left:0;right:0;top:calc(150px + env(safe-area-inset-top));
+  font-size:13px;letter-spacing:26px;line-height:120px;white-space:pre-wrap;color:rgba(255,236,246,.5);text-align:center;animation:twinkle 4s ease-in-out infinite}
+@keyframes twinkle{50%{opacity:.25}}
+
+:root[data-theme=dark] .hdr{background:color-mix(in srgb,#2b1f3a calc(45% + var(--gl)*45%),transparent);box-shadow:inset 0 -1px 0 rgba(185,163,221,.25),0 8px 24px rgba(8,4,20,.35)}
+:root[data-theme=dark] .hdr .logo{color:#f6c9d4;text-shadow:0 0 18px rgba(244,182,198,.45)}
+:root[data-theme=dark] .win,:root[data-theme=dark] .jstat,:root[data-theme=dark] .quest{
+  background:linear-gradient(180deg,color-mix(in srgb,#3a2c4b calc(40% + var(--gl)*50%),transparent),color-mix(in srgb,#2d223b calc(40% + var(--gl)*50%),transparent))}
+:root[data-theme=dark] .win::after{content:"✦";position:absolute;top:12px;right:16px;font-size:12px;color:rgba(244,214,160,.65);pointer-events:none}
+:root[data-theme=dark] .bar span:first-child{color:var(--cream)}
+:root[data-theme=dark] .dock{background:color-mix(in srgb,#2b1f3a calc(45% + var(--gl)*45%),transparent)}
+:root[data-theme=dark] .dk b{color:var(--soft)}
+:root[data-theme=dark] .dk[aria-current]{background:rgba(244,182,198,.16)!important;box-shadow:inset 0 0 0 1px rgba(244,182,198,.35),0 0 18px rgba(244,182,198,.18)}
+:root[data-theme=dark] .dk[aria-current] b{color:var(--rose)}
+:root[data-theme=dark] .btn{background:linear-gradient(180deg,#c9dcae,#adc48c);color:#2a1f35;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 4px 14px rgba(150,190,120,.18)}
+:root[data-theme=dark] .btn.pk{background:linear-gradient(180deg,#f7c7d3,#eaa9ba);color:#3a2440}
+:root[data-theme=dark] .btn.ghost{background:rgba(255,240,250,.06);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(185,163,221,.35)}
+:root[data-theme=dark] input:not([type=checkbox]):not([type=radio]):not([type=range]),:root[data-theme=dark] select,:root[data-theme=dark] textarea{background:rgba(185,163,221,.12);color:var(--ink)}
+:root[data-theme=dark] .iosgear{background:rgba(255,240,250,.08);color:#f6d9a8;box-shadow:inset 0 0 0 1px rgba(185,163,221,.3)}
+:root[data-theme=dark] .sbox{box-shadow:inset 0 0 0 1px rgba(185,163,221,.3),0 14px 40px rgba(8,4,20,.5),0 0 40px rgba(185,163,221,.10)}
+:root[data-theme=dark] .ncard{background:#33263f!important;border-color:#6a5280!important}
+:root[data-theme=dark] .iossheet{background:color-mix(in srgb,#2f2340 calc(70% + var(--gl)*28%),transparent)}
+@media (prefers-reduced-motion:reduce){:root[data-theme=dark] body::after{animation:none}}
 </style>
 <script>
 /* AllaboutTasha standalone bridge: replaces claude.ai capabilities.
@@ -1629,7 +1684,7 @@ function tick(){
   const d=new Date(),h=d.getHours(),th=document.documentElement.dataset.theme;
   const dark=th==='dark'||(!th&&matchMedia('(prefers-color-scheme: dark)').matches);
   const ph=dark?'night':'day',tp=h>=19||h<5?'night':h<7?'dawn':h>=17?'dusk':'day';
-  $('#tintR').setAttribute('fill',{night:'rgba(170,140,220,.10)',dawn:'rgba(255,170,190,.08)',dusk:'rgba(255,160,110,.08)',day:'rgba(0,0,0,0)'}[ph]);
+  $('#tintR').setAttribute('fill',{night:'rgba(58,34,118,.34)',dawn:'rgba(255,170,190,.08)',dusk:'rgba(255,160,110,.08)',day:'rgba(0,0,0,0)'}[ph]);
   $('#flies').style.opacity=ph==='night'?1:0;
   world.style.setProperty('--win',ph==='night'||ph==='dusk'?'#ffd98a':'#dfe9f2');
   $('#clockD').textContent=TH[d.getDay()]+' '+d.getDate()+' '+MO[d.getMonth()];
