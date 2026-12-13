@@ -949,7 +949,10 @@ input[type=range]{accent-color:var(--rose);width:100%}
   let theme0 = 'light'; try { theme0 = localStorage.getItem('tasha-theme') || 'light' } catch (e) {}
   setTheme(theme0);
   const LS = k => { try { return localStorage.getItem(k) || '' } catch (e) { return '' } };
-  const cfg = () => ({ url: LS('tasha-gas-url').trim(), token: LS('tasha-gas-token').trim(), key: LS('tasha-ai-key').trim(), model: LS('tasha-ai-model').trim() || 'claude-sonnet-5-5' });
+  const GAS_DEFAULT = 'https://script.google.com/macros/s/AKfycbxPdxIAEfPfbo9neoH6eenWONzut5JrX1ANhcQ87h6z_2zKlsHjKWjF_P9-Rz1HHi3Q/exec';
+  /* accept anything that contains a deployment id; fall back to this app's own backend */
+  const cleanUrl = u => { const m = String(u || '').match(/macros\/s\/([A-Za-z0-9_-]{20,})/); return m ? 'https://script.google.com/macros/s/' + m[1] + '/exec' : GAS_DEFAULT };
+  const cfg = () => ({ url: LS('tasha-gas-token').trim() ? cleanUrl(LS('tasha-gas-url')) : '', token: LS('tasha-gas-token').trim(), key: LS('tasha-ai-key').trim(), model: LS('tasha-ai-model').trim() || 'claude-sonnet-5-5' });
   const err = (code, message) => { const e = new Error(message || code); e.code = code; return e };
 
   async function gas(body, signal){
@@ -959,7 +962,7 @@ input[type=range]{accent-color:var(--rose);width:100%}
     try {
       r = await fetch(c.url, { method: 'POST', body: JSON.stringify(Object.assign({ token: c.token }, body)), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', signal });
     } catch (e) { throw err('tool_error', 'ต่อเน็ตหรือ Apps Script ไม่ได้') }
-    let j; try { j = await r.json() } catch (e) { throw err('tool_error', 'Apps Script ตอบกลับผิดรูปแบบ (เช็กว่า Deploy เป็น Web app แล้ว)') }
+    let j; try { j = await r.json() } catch (e) { throw err('tool_error', 'Apps Script ตอบกลับผิดรูปแบบ · กดเฟือง แล้วลบช่อง Web app URL ให้ว่าง (แอปจะใช้ลิงก์ที่ถูกให้เอง) แล้วกดบันทึก') }
     if (!j.ok) throw err(j.code || 'tool_error', j.error || 'error');
     return j.data;
   }
@@ -1074,7 +1077,7 @@ input[type=range]{accent-color:var(--rose);width:100%}
     const d = document.createElement('dialog'); d.className = 'iossheet';
     d.innerHTML = '<form method="dialog"><div class="grab" aria-hidden="true"></div><h2>ตั้งค่าแอป</h2>'
       + '<label>ความใสของ Liquid Glass<input type="range" id="sGl" min="0" max="1" step="0.05"></label><div class="glrow"><span>ใส</span><span>ทึบ</span></div>'
-      + '<h3>เชื่อม Google (Apps Script)</h3><label>Web app URL<input id="sUrl" inputmode="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></label>'
+      + '<h3>เชื่อม Google (Apps Script)</h3><label>Web app URL (ใส่ให้แล้ว ไม่ต้องแก้)<input id="sUrl" inputmode="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></label>'
       + '<label>รหัสลับ (TOKEN)<input id="sTok" autocomplete="off"></label>'
       + '<h3>AI เขียนสคริปต์ (ไม่บังคับ)</h3><label>Anthropic API key<input id="sKey" type="password" autocomplete="off" placeholder="sk-ant-…"></label>'
       + '<label>Model<input id="sModel" autocomplete="off" placeholder="claude-sonnet-5-5"></label>'
@@ -1082,7 +1085,7 @@ input[type=range]{accent-color:var(--rose);width:100%}
       + '<div class="row2"><button class="btn ghost" value="cancel" type="submit">ปิด</button><button class="btn ghost" type="button" id="sTest">ทดสอบการเชื่อม</button><button class="btn" type="button" id="sSave">บันทึก</button></div></form>';
     document.body.appendChild(d);
     const $ = s => d.querySelector(s);
-    b.addEventListener('click', () => { const c = cfg(); $('#sUrl').value = c.url; $('#sTok').value = c.token; $('#sKey').value = c.key; $('#sModel').value = LS('tasha-ai-model'); $('#sGl').value = LS('tasha-glass') || '0.55'; $('#sMsg').textContent = ''; d.showModal() });
+    b.addEventListener('click', () => { const c = cfg(); $('#sUrl').value = c.url || GAS_DEFAULT; $('#sTok').value = c.token; $('#sKey').value = c.key; $('#sModel').value = LS('tasha-ai-model'); $('#sGl').value = LS('tasha-glass') || '0.55'; $('#sMsg').textContent = ''; d.showModal() });
     $('#sGl').addEventListener('input', e => { glass(e.target.value); try { localStorage.setItem('tasha-glass', e.target.value) } catch (x) {} });
     const put = () => { [['tasha-gas-url', '#sUrl'], ['tasha-gas-token', '#sTok'], ['tasha-ai-key', '#sKey'], ['tasha-ai-model', '#sModel']].forEach(([k, s]) => { try { localStorage.setItem(k, $(s).value.trim()) } catch (e) {} }) };
     $('#sTest').addEventListener('click', async () => { put(); $('#sMsg').textContent = 'กำลังทดสอบ…'; try { const r = await gas({ action: 'ping' }); $('#sMsg').textContent = 'เชื่อมได้แล้ว · ' + (r && r.user ? r.user : 'OK') } catch (e) { $('#sMsg').textContent = 'ยังเชื่อมไม่ได้: ' + (e.code === 'needs_reauth' ? 'รหัสลับไม่ตรง' : e.message) } });
