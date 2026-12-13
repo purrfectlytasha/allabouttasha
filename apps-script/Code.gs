@@ -53,6 +53,14 @@ function handle(b) {
   throw new Error('unknown action');
 }
 
+function sheetRange(id, a1) {
+  const ss = SpreadsheetApp.openById(idOf(id));
+  const m = String(a1).match(/^'?(.*?)'?!(.*)$/);
+  const sh = m ? ss.getSheetByName(m[1]) : ss.getSheets()[0];
+  if (!sh) throw new Error('ไม่พบแท็บ ' + (m && m[1]));
+  return sh.getRange(m ? m[2] : a1);
+}
+
 function stateSheet() {
   const ss = SpreadsheetApp.openById(IDS.IDEA_SHEET);
   return ss.getSheetByName(STATE_TAB) || ss.insertSheet(STATE_TAB);
@@ -60,24 +68,39 @@ function stateSheet() {
 
 function tool(server, name, i) {
   if (server === 'Google Sheets' && name === 'get_values') {
-    const j = api('get', 'https://sheets.googleapis.com/v4/spreadsheets/' + idOf(i.spreadsheetId) + '/values/' + encodeURIComponent(i.range));
-    return { values: j.values || [] };
+    const v = sheetRange(i.spreadsheetId, i.range).getDisplayValues();
+    while (v.length && v[v.length - 1].every(c => c === '')) v.pop();
+    return { values: v };
   }
   if (server === 'Google Sheets' && name === 'update_values') {
-    return api('put', 'https://sheets.googleapis.com/v4/spreadsheets/' + idOf(i.spreadsheetId) + '/values/' + encodeURIComponent(i.range) + '?valueInputOption=USER_ENTERED',
-      { range: i.range, majorDimension: 'ROWS', values: i.values });
+    const rg = sheetRange(i.spreadsheetId, i.range), rows = i.values || [];
+    const w = Math.max.apply(null, rows.map(r => r.length).concat([1]));
+    const vals = rows.map(r => { const o = r.slice(); while (o.length < w) o.push(''); return o; });
+    if (vals.length) rg.offset(0, 0, vals.length, w).setValues(vals);
+    return { updatedRows: vals.length };
   }
   if (server === 'Google Docs' && name === 'update_doc') {
-    const j = api('post', 'https://docs.googleapis.com/v1/documents/' + idOf(i.documentId) + ':batchUpdate', { requests: i.requests });
+    const j = Docs.Documents.batchUpdate({ requests: i.requests }, idOf(i.documentId));
     return { api_replies: j.replies || [] };
   }
   if (server === 'Google Drive' && name === 'create_file') {
     const blob = Utilities.newBlob(Utilities.base64Decode(i.base64Content), i.contentMimeType || 'application/pdf', i.title || 'file.pdf');
-    const f = DriveApp.getFolderById(idOf(i.parentId)).createFile(blob);
+    const f = monthFolder(DriveApp.getFolderById(idOf(i.parentId))).createFile(blob);
     return { id: f.getId(), url: f.getUrl(), title: f.getName() };
   }
   throw new Error('tool not allowed: ' + server + ' ' + name);
 }
 
+/* quotations go into a month folder like "ธันวาคม 2569", same as the existing ones */
+function monthFolder(root) {
+  const M = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+  const d = new Date(), name = M[d.getMonth()] + ' ' + (d.getFullYear() + 543);
+  const it = root.getFoldersByName(name);
+  return it.hasNext() ? it.next() : root.createFolder(name);
+}
+
 /* Run once from the editor to grant permissions. */
 function setup() { stateSheet(); DriveApp.getFolderById(IDS.QUOTE_FOLDER).getName(); Logger.log('ok ' + Session.getEffectiveUser().getEmail()); }
+
+/* never called: lets Apps Script see which permissions the web app needs */
+function _scopes() { DocumentApp.getActiveDocument(); SpreadsheetApp.getActive(); DriveApp.getRootFolder(); UrlFetchApp.fetch; }
