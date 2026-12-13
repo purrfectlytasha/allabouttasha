@@ -942,6 +942,12 @@ input[type=range]{accent-color:var(--rose);width:100%}
    - sample          -> Anthropic API with your own key (optional)
    - downloads.save  -> normal browser download / iOS share sheet */
 (function(){
+  /* light / dark: user's choice, default light (not the phone's setting, not the time of day) */
+  function setTheme(t){ const r = document.documentElement; r.dataset.theme = t; r.style.colorScheme = t;
+    const m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', t === 'dark' ? '#2b3529' : '#F6D3D9');
+    try { localStorage.setItem('tasha-theme', t) } catch (e) {} }
+  let theme0 = 'light'; try { theme0 = localStorage.getItem('tasha-theme') || 'light' } catch (e) {}
+  setTheme(theme0);
   const LS = k => { try { return localStorage.getItem(k) || '' } catch (e) { return '' } };
   const cfg = () => ({ url: LS('tasha-gas-url').trim(), token: LS('tasha-gas-token').trim(), key: LS('tasha-ai-key').trim(), model: LS('tasha-ai-model').trim() || 'claude-sonnet-5-5' });
   const err = (code, message) => { const e = new Error(message || code); e.code = code; return e };
@@ -1046,8 +1052,16 @@ input[type=range]{accent-color:var(--rose);width:100%}
   function ui(){
     const hdr = document.querySelector('.hdr'); if (!hdr) return;
     const b = document.createElement('button');
-    b.className = 'iosgear'; b.type = 'button'; b.setAttribute('aria-label', 'ตั้งค่าแอป');
+    b.className = 'iosgear'; b.id = 'iosSet'; b.type = 'button'; b.setAttribute('aria-label', 'ตั้งค่าแอป');
     b.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.6 4.6-1.8-.3a6.9 6.9 0 0 1-.7 1.7l1.1 1.5-1.6 1.6-1.5-1.1c-.5.3-1.1.6-1.7.7l-.3 1.8h-2.2l-.3-1.8c-.6-.1-1.2-.4-1.7-.7l-1.5 1.1-1.6-1.6 1.1-1.5c-.3-.5-.6-1.1-.7-1.7l-1.8-.3v-2.2l1.8-.3c.1-.6.4-1.2.7-1.7L5.7 6.8l1.6-1.6 1.5 1.1c.5-.3 1.1-.6 1.7-.7l.3-1.8h2.2l.3 1.8c.6.1 1.2.4 1.7.7l1.5-1.1 1.6 1.6-1.1 1.5c.3.5.6 1.1.7 1.7l1.8.3Z"/></svg>';
+    const tb = document.createElement('button');
+    tb.className = 'iosgear'; tb.type = 'button';
+    const SUN = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+    const MOON = '<svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path fill="currentColor" d="M14.5 2.5a9.5 9.5 0 1 0 7 15.6A8 8 0 0 1 14.5 2.5Z"/></svg>';
+    const paint = () => { const d = document.documentElement.dataset.theme === 'dark'; tb.innerHTML = d ? SUN : MOON; tb.setAttribute('aria-label', d ? 'เปลี่ยนเป็นโหมดสว่าง' : 'เปลี่ยนเป็นโหมดมืด') };
+    paint();
+    tb.addEventListener('click', () => { setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); paint() });
+    (hdr.querySelector('.rt') || hdr).appendChild(tb);
     (hdr.querySelector('.rt') || hdr).appendChild(b);
     /* tab bar: a fixed bar can't live inside the glass header (backdrop-filter traps it), so park it on <body> on phones */
     const dock = hdr.querySelector('.dock'), mark = document.createComment('dock');
@@ -1079,11 +1093,11 @@ input[type=range]{accent-color:var(--rose);width:100%}
     const a = e.target.closest && e.target.closest('a[href*="IDEA_SHEET"],a[href*="JOBS_SHEET"],a[href*="SCRIPT_DOC"],a[href*="QUOTE_FOLDER"]');
     if (!a) return;
     e.preventDefault();
-    const g = document.querySelector('.iosgear'); if (g) g.click();
+    const g = document.querySelector('#iosSet'); if (g) g.click();
     const m = document.querySelector('.iossheet #sMsg'); if (m) m.textContent = 'ใส่ Web app URL กับรหัสลับก่อน แล้วลิงก์ไป Google Sheet/Drive จะใช้ได้';
   }, true);
   function start(){ ui(); fixLinks(); pull();
-    if (!cfg().url && !sessionStorage.getItem('tasha-asked')) { sessionStorage.setItem('tasha-asked', '1'); setTimeout(() => { const g = document.querySelector('.iosgear'); if (g) g.click(); const m = document.querySelector('.iossheet #sMsg'); if (m) m.textContent = 'แอปนี้ยังไม่ได้เชื่อม Google · ใส่ Web app URL กับรหัสลับ แล้วกดบันทึก' }, 600) }
+    if (!cfg().url && !sessionStorage.getItem('tasha-asked')) { sessionStorage.setItem('tasha-asked', '1'); setTimeout(() => { const g = document.querySelector('#iosSet'); if (g) g.click(); const m = document.querySelector('.iossheet #sMsg'); if (m) m.textContent = 'แอปนี้ยังไม่ได้เชื่อม Google · ใส่ Web app URL กับรหัสลับ แล้วกดบันทึก' }, 600) }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 
@@ -1611,13 +1625,13 @@ let lastDay=ymd(new Date());
 function tick(){
   const d=new Date(),h=d.getHours(),th=document.documentElement.dataset.theme;
   const dark=th==='dark'||(!th&&matchMedia('(prefers-color-scheme: dark)').matches);
-  const ph=dark||h>=19||h<5?'night':h<7?'dawn':h>=17?'dusk':'day';
+  const ph=dark?'night':'day',tp=h>=19||h<5?'night':h<7?'dawn':h>=17?'dusk':'day';
   $('#tintR').setAttribute('fill',{night:'rgba(170,140,220,.10)',dawn:'rgba(255,170,190,.08)',dusk:'rgba(255,160,110,.08)',day:'rgba(0,0,0,0)'}[ph]);
   $('#flies').style.opacity=ph==='night'?1:0;
   world.style.setProperty('--win',ph==='night'||ph==='dusk'?'#ffd98a':'#dfe9f2');
   $('#clockD').textContent=TH[d.getDay()]+' '+d.getDate()+' '+MO[d.getMonth()];
-  $('#clockT').textContent=String(h).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+' · '+{night:'ราตรีสวัสดิ์',dawn:'อรุณสวัสดิ์',dusk:'ยามเย็นแล้ว',day:'วันสดใส'}[ph];
-  $('#clockI').innerHTML=ph==='night'?MOON:SUN;
+  $('#clockT').textContent=String(h).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+' · '+{night:'ราตรีสวัสดิ์',dawn:'อรุณสวัสดิ์',dusk:'ยามเย็นแล้ว',day:'วันสดใส'}[tp];
+  $('#clockI').innerHTML=tp==='night'?MOON:SUN;
   if(ymd(d)!==lastDay){lastDay=ymd(d);const t=today0();calY=t.getFullYear();calM=t.getMonth();calSel=ymd(t);renderAll()}
 }
 const moTheme=new MutationObserver(tick);moTheme.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
