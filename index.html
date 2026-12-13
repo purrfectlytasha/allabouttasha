@@ -1074,7 +1074,18 @@ input[type=range]{accent-color:var(--rose);width:100%}
     $('#sTest').addEventListener('click', async () => { put(); $('#sMsg').textContent = 'กำลังทดสอบ…'; try { const r = await gas({ action: 'ping' }); $('#sMsg').textContent = 'เชื่อมได้แล้ว · ' + (r && r.user ? r.user : 'OK') } catch (e) { $('#sMsg').textContent = 'ยังเชื่อมไม่ได้: ' + (e.code === 'needs_reauth' ? 'รหัสลับไม่ตรง' : e.message) } });
     $('#sSave').addEventListener('click', () => { put(); sessionStorage.removeItem('tasha-pulled'); location.reload() });
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { ui(); fixLinks(); pull() }); else { ui(); fixLinks(); pull() }
+  /* not connected yet: links still hold placeholders, so open settings instead of a dead Google link */
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href*="IDEA_SHEET"],a[href*="JOBS_SHEET"],a[href*="SCRIPT_DOC"],a[href*="QUOTE_FOLDER"]');
+    if (!a) return;
+    e.preventDefault();
+    const g = document.querySelector('.iosgear'); if (g) g.click();
+    const m = document.querySelector('.iossheet #sMsg'); if (m) m.textContent = 'ใส่ Web app URL กับรหัสลับก่อน แล้วลิงก์ไป Google Sheet/Drive จะใช้ได้';
+  }, true);
+  function start(){ ui(); fixLinks(); pull();
+    if (!cfg().url && !sessionStorage.getItem('tasha-asked')) { sessionStorage.setItem('tasha-asked', '1'); setTimeout(() => { const g = document.querySelector('.iosgear'); if (g) g.click(); const m = document.querySelector('.iossheet #sMsg'); if (m) m.textContent = 'แอปนี้ยังไม่ได้เชื่อม Google · ใส่ Web app URL กับรหัสลับ แล้วกดบันทึก' }, 600) }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
